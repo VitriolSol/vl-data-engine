@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+
+# generated pipeline artifacts
+runs/
+cache/
+*.log
+data/raw/
+data/processed/
+data/shards/
+*.tar
+
+# model weights
+checkpoints/
+*.pt
+*.safetensors
+*.bin
+
+.ipynb_checkpoints/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/

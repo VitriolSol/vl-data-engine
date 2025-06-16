@@ -1,0 +1,40 @@
+# A conservative default: cheap stages first, expensive ones last.
+
+source:
+  kind: llava
+  path: data/raw/llava_instruct_80k.json
+  image_root: data/raw/images
+  source_tag: llava-instruct
+
+stages:
+  - kind: length
+    min_chars: 3
+    max_chars: 6000
+    min_turns: 2
+    max_turns: 20
+    require_image: true
+
+  - kind: validate_images
+    min_wh: 64
+    max_mp: 25.0
+
+  - kind: dedup_images
+    hamming_threshold: 3
+    kind: phash
+
+  - kind: dedup_text
+    shingle_size: 5
+    jaccard_threshold: 0.85
+
+  - kind: clip_quality
+    threshold: 0.18
+    device: cuda
+
+  - kind: face_blur
+    output_root: data/processed/blurred
+
+sink:
+  kind: webdataset
+  out_dir: data/shards/llava-clean
+  shard_size: 5000
+  prefix: llava

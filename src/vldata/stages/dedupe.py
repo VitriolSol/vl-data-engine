@@ -14,6 +14,10 @@ class ImageHashDedup(Stage):
     """Drops records whose image hashes collide with a previously-seen hash.
 
     Uses `imagehash.phash` by default — tolerant to mild compression / resize.
+
+    Memory grows linearly with the number of unique images seen. For datasets
+    north of ~1M images you probably want a LSH-based variant; this is plenty
+    for the <500k instruction-tune corpora I've been using.
     """
     name = "dedup_images"
 
@@ -23,7 +27,10 @@ class ImageHashDedup(Stage):
         self.hash_size = hash_size
         self.hamming_threshold = hamming_threshold
         self.kind = kind
-        self._seen: list = []   # list of imagehash.ImageHash so we can hamming
+        # keep the raw int as well as ImageHash — hamming on the packed int is
+        # ~4x faster for the early-exit majority of non-duplicates
+        self._seen: list = []
+        self._seen_ints: list[int] = []
 
     def _hash_one(self, path: str):
         import imagehash
@@ -34,8 +41,10 @@ class ImageHashDedup(Stage):
             return fn(im.convert("RGB"), hash_size=self.hash_size)
 
     def _collides(self, h) -> bool:
-        for prev in self._seen:
-            if (h - prev) <= self.hamming_threshold:
+        h_int = int(str(h), 16)
+        thr = self.hamming_threshold
+        for prev_int in self._seen_ints:
+            if bin(h_int ^ prev_int).count("1") <= thr:
                 return True
         return False
 
@@ -61,6 +70,7 @@ class ImageHashDedup(Stage):
                 r.drop_flag("dedup_images", "near_duplicate")
             else:
                 self._seen.extend(new_hashes)
+                self._seen_ints.extend(int(str(h), 16) for h in new_hashes)
             yield r
 
 

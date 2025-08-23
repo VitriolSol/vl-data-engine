@@ -36,8 +36,19 @@ def _pick_images(obj: dict) -> List[str]:
 
 
 def read_sharegpt(path: str | Path, source_tag: str = "sharegpt") -> Iterator[Record]:
-    with open(path) as f:
-        data = json.load(f)
+    path = Path(path)
+    # accept either a single JSON array or a JSONL file — some forks use the latter
+    if path.suffix == ".jsonl":
+        def _iter():
+            with open(path) as f:
+                for line in f:
+                    line = line.strip()
+                    if line:
+                        yield json.loads(line)
+        data = _iter()
+    else:
+        with open(path) as f:
+            data = json.load(f)
     for obj in data:
         images = _pick_images(obj)
         turns: List[Turn] = []

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vl-data-engine"
+version = "0.2.0"
+description = "Pipeline stages for cleaning vision-language instruction-tuning data."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Ziyuan Lin" }]
+keywords = ["multimodal", "dataset", "cleaning", "dedup", "pipeline"]
+dependencies = [
+    "Pillow>=10.0",
+    "numpy>=1.24",
+    "PyYAML>=6.0",
+    "tqdm>=4.65",
+]
+
+[project.optional-dependencies]
+dedup = ["imagehash>=4.3"]
+quality = ["torch>=2.1", "transformers>=4.40"]
+blur = ["opencv-python>=4.9"]
+all = [
+    "imagehash>=4.3",
+    "torch>=2.1",
+    "transformers>=4.40",
+    "opencv-python>=4.9",
+]
+dev = ["pytest>=7.0", "ruff>=0.4"]
+
+[project.scripts]
+vldata = "vldata.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

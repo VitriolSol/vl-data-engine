@@ -41,10 +41,14 @@ def run_pipeline(source: Iterator[Record], stages: List[Stage],
 def _wrap(stage: Stage, stream, stats: StageStats, drop_on_flag: bool):
     for r in stage.process(stream):
         stats.n_in += 1
+        # only count a drop if *this* stage is the one that flagged it —
+        # otherwise downstream stages double-count the same record
+        flagged_by_me = stage.name in r.flags
+        if drop_on_flag and flagged_by_me:
+            stats.note_drop(str(r.flags[stage.name]))
+            continue
         if drop_on_flag and r.is_dropped():
-            # last-added reason wins; stable enough for reporting
-            last_reason = next(iter(reversed(list(r.flags.values()))), "dropped")
-            stats.note_drop(str(last_reason))
+            # flagged by an earlier stage — don't propagate, don't recount
             continue
         stats.n_out += 1
         yield r

@@ -1,5 +1,9 @@
 # VL-Data-Engine
 
+![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+
 A small pipeline for cleaning vision-language instruction-tuning data.
 
 Takes a messy ShareGPT / LLaVA-style JSON dump in, streams it through a sequence of stages (format validate → length filter → dedup → quality filter → face blur → shard-pack), and writes out a webdataset or a clean JSONL.

@@ -59,17 +59,19 @@ class WebDatasetWriter:
         # json payload
         payload = json.dumps(asdict(r), ensure_ascii=False).encode("utf-8")
         _add_bytes(self._tar, f"{key}.json", payload)
-        # first image, preserving suffix
+        # all images, preserving suffix (extra images get a .N. infix)
         images = r.all_images()
-        if images:
-            src = Path(images[0])
+        for img_idx, ipath in enumerate(images):
+            src = Path(ipath)
             suffix = src.suffix.lower().lstrip(".") or "jpg"
+            tar_name = (f"{key}.{suffix}" if img_idx == 0
+                        else f"{key}.{img_idx}.{suffix}")
             try:
                 data = src.read_bytes()
-                _add_bytes(self._tar, f"{key}.{suffix}", data)
+                _add_bytes(self._tar, tar_name, data)
             except FileNotFoundError:
                 # missing images shouldn't crash the whole run
-                pass
+                continue
 
 
 def _add_bytes(tar: tarfile.TarFile, name: str, data: bytes) -> None:

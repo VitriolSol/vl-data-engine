@@ -12,12 +12,14 @@ class LengthFilter(Stage):
 
     def __init__(self, min_chars: int = 1, max_chars: int = 6000,
                  min_turns: int = 2, max_turns: int = 40,
-                 require_image: bool = True):
+                 require_image: bool = True,
+                 require_assistant_nonempty: bool = True):
         self.min_chars = min_chars
         self.max_chars = max_chars
         self.min_turns = min_turns
         self.max_turns = max_turns
         self.require_image = require_image
+        self.require_assistant_nonempty = require_assistant_nonempty
 
     def _run(self, records: Iterable[Record]) -> Iterator[Record]:
         for r in records:
@@ -36,4 +38,10 @@ class LengthFilter(Stage):
                         break
             if self.require_image and not r.all_images():
                 r.drop_flag("length", "no_image")
+            if self.require_assistant_nonempty:
+                assistant_text = " ".join(
+                    t.text for t in r.conversations if t.role == "assistant"
+                ).strip()
+                if not assistant_text:
+                    r.drop_flag("length", "no_assistant_response")
             yield r
